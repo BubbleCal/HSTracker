@@ -29,6 +29,25 @@ class BattlegroundsDbTests: HSTrackerTests {
         database.loadDatabase(splashscreen: nil, withLanguages: [.enUS])
     }
 
+    func testFinalBoardRetainsThePlayedFormAfterSaving() throws {
+        let minion = Entity(id: 14)
+        minion.cardId = "BG21_014"
+        minion[.atk] = 21
+        minion[.health] = 34
+
+        let snapshots = ["BG23_015", ""].map { latestCardId in
+            minion.info.latestCardId = latestCardId
+            return BattlegroundsLastGames.FinalBoardItem(finalBoard: [minion.copy()])
+        }
+        let encoded = try JSONEncoder().encode(snapshots)
+        let restored = try JSONDecoder().decode([BattlegroundsLastGames.FinalBoardItem].self, from: encoded)
+
+        XCTAssertEqual(restored.flatMap { $0.minions.map(\.cardId) }, ["BG23_015", "BG21_014"])
+        XCTAssertEqual(restored.flatMap { $0.minions }.compactMap { minion in
+            minion.tags.first { $0.tag == GameTag.atk.rawValue }?.value
+        }, [21, 21])
+    }
+
     func testTribeMissingFromTheMetaPeriodIsNotInRacesButItsMinionsStayReachable() {
         let db = BattlegroundsDb(Self.periodWithoutTheTribe)
 

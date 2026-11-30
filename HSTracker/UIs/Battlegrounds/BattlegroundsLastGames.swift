@@ -58,7 +58,8 @@ class BattlegroundsLastGames: Codable {
         var tags: [TagItem]
         
         init(entity: Entity) {
-            cardId = entity.cardId
+            let latestCardId = entity.info.latestCardId
+            cardId = latestCardId.isEmpty ? entity.cardId : latestCardId
             tags = entity.tags.compactMap({ (k, v) in TagItem(key: k.rawValue, value: v)})
         }
     }
