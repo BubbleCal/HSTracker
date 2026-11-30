@@ -437,6 +437,23 @@ class BoardDamageTests: HSTrackerTests {
         }
     }
 
+    func testRushMinionRefreshesWhenItsFirstTurnInPlayEnds() {
+        let game = RefreshCountingGame(hearthstoneRunState: HearthstoneRunState(isRunning: false, isActive: false))
+        let parser = PowerGameStateParser(with: game)
+        let rushMinion = minion(atk: 3, [.rush: 1, .num_turns_in_play: 0])
+        game.entities[rushMinion.id] = rushMinion
+        XCTAssertEqual(acting([rushMinion]).damageNow, 0)
+
+        let prefix = "D 14:02:20.6622000 PowerTaskList.DebugPrintPower() - "
+        for (turns, refreshes, damage) in [(1, 1, 3), (2, 1, 3), (0, 2, 0)] {
+            let line = "\(prefix)    TAG_CHANGE Entity=\(rushMinion.id) tag=NUM_TURNS_IN_PLAY value=\(turns)"
+            parser.handle(logLine: LogLine(namespace: .power, line: line))
+            XCTAssertEqual(rushMinion[.num_turns_in_play], turns)
+            XCTAssertEqual(game.boardDamageRequests, refreshes)
+            XCTAssertEqual(acting([rushMinion]).damageNow, damage)
+        }
+    }
+
     func testMinionCreatedInPlayRefreshesOnceItJoinsTheBoard() {
         let game = RefreshCountingGame(hearthstoneRunState: HearthstoneRunState(isRunning: false, isActive: false))
         game.isInMenu = false

@@ -69,6 +69,11 @@ class BoardState {
         if tag == .zone {
             return prevValue == Zone.play.rawValue || value == Zone.play.rawValue
         }
+        if tag == .num_turns_in_play {
+            // Only a Rush minion without Charge cares whether it has just arrived.
+            return entity.isInPlay && entity.isMinion && entity[.rush] == 1 && entity[.charge] != 1
+                && (prevValue == 0) != (value == 0)
+        }
         return inPlayTags.contains(tag) && entity.isInPlay
     }
 
