@@ -84,6 +84,21 @@ class PowerParserTests: HSTrackerTests {
         parser.handle(logLine: LogLine(namespace: .power, line: line))
     }
 
+    func testResilientTagCanBeGrantedAndRemoved() throws {
+        let tag = try XCTUnwrap(GameTag(rawValue: 4983))
+        let minion = createEntity(cardId: "")
+        let prefix = "D 15:46:29.6377190 PowerTaskList.DebugPrintPower() -     TAG_CHANGE Entity=\(minion.id)"
+        XCTAssertNil(minion.tags[tag])
+        handle("\(prefix) tag=KEYWORD_RESILIENT value=0")
+        XCTAssertEqual(minion.tags[tag], 0)
+
+        handle("\(prefix) tag=KEYWORD_RESILIENT value=1")
+        XCTAssertTrue(minion.has(tag: tag))
+
+        handle("\(prefix) tag=4983 value=0")
+        XCTAssertFalse(minion.has(tag: tag))
+    }
+
     func testGhuunUsesTheRunesOfFetidDevourersPlayedForm() {
         let counter = BloodRunesPlayedCounter(controlledByPlayer: true, game: game)
         let cases = [

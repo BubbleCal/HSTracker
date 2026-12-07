@@ -29,6 +29,13 @@ class BattlegroundsDbTests: HSTrackerTests {
         database.loadDatabase(splashscreen: nil, withLanguages: [.enUS])
     }
 
+    func testSeason15CardsAndResilientAreAvailableInTheDatabase() throws {
+        XCTAssertEqual(Cards.any(byId: "BG37_HERO_300")?.enName, "Vanessa the Ringleader")
+        XCTAssertEqual(Cards.any(byId: "BG37_HERO_301")?.enName, "Eternus")
+        let felhound = try XCTUnwrap(Cards.any(byId: "BG37_005"))
+        XCTAssertTrue(felhound.mechanics.contains("KEYWORD_RESILIENT"))
+    }
+
     func testFinalBoardRetainsThePlayedFormAfterSaving() throws {
         let minion = Entity(id: 14)
         minion.cardId = "BG21_014"

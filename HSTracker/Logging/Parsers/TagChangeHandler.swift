@@ -52,6 +52,10 @@ class TagChangeHandler {
         if let entity = eventHandler.entities[id] {
             let prevValue = entity[tag]
             if prevValue == value {
+                // An explicit zero overrides the simulator's printed keyword default.
+                if tag == .keyword_resilient && !entity.tags.containsKey(tag) {
+                    entity[tag] = value
+                }
                 return
             }
             entity[tag] = value

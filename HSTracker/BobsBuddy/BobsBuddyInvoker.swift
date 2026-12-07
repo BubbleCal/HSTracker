@@ -766,6 +766,9 @@ class BobsBuddyInvoker {
         }
         minion.poisonous = entity.has(tag: GameTag.poisonous)
         minion.venomous = entity.has(tag: GameTag.venomous)
+        if let resilient = entity.tags[.keyword_resilient] {
+            minion.setResilient(resilient > 0)
+        }
         minion.windfury = entity.has(tag: GameTag.windfury)
         minion.megaWindfury = entity.has(tag: GameTag.mega_windfury) || cardIdsWithMegaWindfury.contains(cardId)
         minion.stealth = entity.has(tag: .stealth)

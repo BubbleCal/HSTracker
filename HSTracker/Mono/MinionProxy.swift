@@ -14,6 +14,7 @@ class MinionProxy: MonoHandle, MonoClassInitializer {
     internal static var _setBloodGemStats: OpaquePointer!
     internal static var _attachEnchantment: OpaquePointer!
     internal static var _isMech: OpaquePointer!
+    private static var resilientProperty: OpaquePointer?
     
     static var _members = [String: OpaquePointer]()
     
@@ -26,6 +27,7 @@ class MinionProxy: MonoHandle, MonoClassInitializer {
             MinionProxy._attachEnchantment = MonoHelper.getMethod(MinionProxy._class, "AttachEnchantment", 1)
             
             MinionProxy._isMech = MonoHelper.getMethod(MinionProxy._class, "IsMech", 0)
+            MinionProxy.resilientProperty = mono_class_get_property_from_name(MinionProxy._class, "resilient")
             
             initializeFields(fields: ["minionName", "tier", "AdditionalDeathrattles"])
 
@@ -120,6 +122,16 @@ class MinionProxy: MonoHandle, MonoClassInitializer {
     
     @MonoPrimitiveProperty(property: "venomous", owner: MinionProxy.self)
     var venomous: Bool
+
+    func setResilient(_ enabled: Bool) {
+        // Older cached simulator assemblies predate Resilient.
+        guard let property = Self.resilientProperty else { return }
+        var value = enabled
+        withUnsafeMutablePointer(to: &value) { pointer in
+            var argument: UnsafeMutableRawPointer? = UnsafeMutableRawPointer(pointer)
+            mono_property_set_value(property, get(), &argument, nil)
+        }
+    }
     
     @MonoHandleProperty(property: "AttachedModularEntity", owner: MinionProxy.self)
     var attachedModularEntity: MinionProxy

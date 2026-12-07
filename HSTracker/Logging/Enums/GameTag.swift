@@ -562,7 +562,8 @@ enum GameTag: Int, CaseIterable, Codable {
     // An assembled card's halves: the dbf ids of the cards its trigger and its
     // effect were taken from. 1 or less is no card (no half, or one still on offer).
     craftable_first_half_dbid = 4572,
-    craftable_second_half_dbid = 4573
+    craftable_second_half_dbid = 4573,
+    keyword_resilient = 4983
 
     static var lookup = [String: GameTag]()
     
