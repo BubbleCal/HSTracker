@@ -20,6 +20,7 @@
 
 #import "FileUtils.h"
 #import "MirrorFaultGuard.h"
+#import "MirrorDeckPatcher.h"
 
 #include <mono/jit/jit.h>
 #include <mono/metadata/assembly.h>

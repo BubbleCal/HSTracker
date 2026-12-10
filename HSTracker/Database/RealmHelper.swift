@@ -276,6 +276,11 @@ struct RealmHelper {
 		}
 		
 		guard let selectedDeck = selectedDeck else { return storedDeck }
+
+		if selectedDeck.cards.isEmpty {
+			logger.error("Mirrored deck \(selectedDeck.name) has no cards; skipping update")
+			return nil
+		}
 		
 		// deck found, check if data needs to be updated
 		let nameDoesNotMatch = storedDeck.name != selectedDeck.name
@@ -358,6 +363,10 @@ struct RealmHelper {
 		}
 		
 		let cards = mirrorDeck.cards
+		guard !cards.isEmpty else {
+			logger.error("Mirrored deck \(mirrorDeck.name) has no cards; not adding")
+			return nil
+		}
 		
 		guard let hero = Cards.hero(byId: mirrorDeck.hero as String) else {
 			logger.error("Mirrored deck has unknown hero id: \(mirrorDeck.hero)")

@@ -321,6 +321,7 @@
 		439212151DEF5A5E0017AAE5 /* MultiClassGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 439212141DEF5A5E0017AAE5 /* MultiClassGroup.swift */; };
 		439BD8C91EBCD40200959F69 /* EnumTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 439BD8C81EBCD40200959F69 /* EnumTests.swift */; };
 		451B96F1A437F92708FD9F8C /* MirrorFaultGuardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 542163AC91BB644CA18DF355 /* MirrorFaultGuardTests.swift */; };
+		C3720005A1B2C3D4E5F60005 /* MirrorDeckPatcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3720004A1B2C3D4E5F60004 /* MirrorDeckPatcherTests.swift */; };
 		439C7E4C1C7772C000D29859 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 439C7E4B1C7772C000D29859 /* AppDelegate.swift */; };
 		439C7E851C777CFC00D29859 /* Deck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 439C7E7D1C777CFC00D29859 /* Deck.swift */; };
 		439C7E891C777CFC00D29859 /* Card.swift in Sources */ = {isa = PBXBuildFile; fileRef = 439C7E811C777CFC00D29859 /* Card.swift */; };
@@ -1713,6 +1714,7 @@
 		BC78DD751E806B6F00DBA7C9 /* Algorithm.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC78DD741E806B6F00DBA7C9 /* Algorithm.swift */; };
 		BCA70F2A1E2C16DD00038A6C /* FileUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = BCA70F291E2C16DD00038A6C /* FileUtils.m */; };
 		01D8FC70C03144D8B1EDB4CB /* MirrorFaultGuard.m in Sources */ = {isa = PBXBuildFile; fileRef = A52BF524AC5AAD928721B6E4 /* MirrorFaultGuard.m */; };
+		C3720003A1B2C3D4E5F60003 /* MirrorDeckPatcher.mm in Sources */ = {isa = PBXBuildFile; fileRef = C3720002A1B2C3D4E5F60002 /* MirrorDeckPatcher.mm */; settings = {COMPILER_FLAGS = "-std=c++17"; }; };
 		BCCCDB9E1EA54FF800C328D0 /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCCCDB9D1EA54FF800C328D0 /* NotificationManager.swift */; };
 		BD15E964884174104CD5307B /* Devolve.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77E8DEA075619457444DA642 /* Devolve.swift */; };
 		BD4C6A482745DFF813D7172D /* JadeGuardians.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C8D68FAB33461B137E85D36 /* JadeGuardians.swift */; };
@@ -2275,6 +2277,7 @@
 		439B1DF51E86CC280098BBBC /* DatabaseTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DatabaseTests.swift; sourceTree = "<group>"; };
 		439BD8C81EBCD40200959F69 /* EnumTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EnumTests.swift; sourceTree = "<group>"; };
 		542163AC91BB644CA18DF355 /* MirrorFaultGuardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorFaultGuardTests.swift; sourceTree = "<group>"; };
+		C3720004A1B2C3D4E5F60004 /* MirrorDeckPatcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrorDeckPatcherTests.swift; sourceTree = "<group>"; };
 		439C7E481C7772C000D29859 /* HSTracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HSTracker.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		439C7E4B1C7772C000D29859 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = HSTracker/AppDelegate.swift; sourceTree = "<group>"; };
 		439C7E571C7772C000D29859 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = Info.plist; path = HSTracker/Info.plist; sourceTree = "<group>"; };
@@ -3694,6 +3697,8 @@
 		BCA70F291E2C16DD00038A6C /* FileUtils.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = FileUtils.m; sourceTree = "<group>"; };
 		DA2BC5DA94753DC6433F59D6 /* MirrorFaultGuard.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MirrorFaultGuard.h; sourceTree = "<group>"; };
 		A52BF524AC5AAD928721B6E4 /* MirrorFaultGuard.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = MirrorFaultGuard.m; sourceTree = "<group>"; };
+		C3720001A1B2C3D4E5F60001 /* MirrorDeckPatcher.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = MirrorDeckPatcher.h; sourceTree = "<group>"; };
+		C3720002A1B2C3D4E5F60002 /* MirrorDeckPatcher.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MirrorDeckPatcher.mm; sourceTree = "<group>"; };
 		BCCCDB9D1EA54FF800C328D0 /* NotificationManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
 		BD015AEDF627E82A3264ECBF /* VanessaTheRingleader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VanessaTheRingleader.swift; sourceTree = "<group>"; };
 		BD498EA4F1E6AB61F7C66B19 /* DragonqueenAlexstrasza.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DragonqueenAlexstrasza.swift; sourceTree = "<group>"; };
@@ -4040,6 +4045,8 @@
 				1CF204F81E83B74300037A42 /* MirrorHelper.swift */,
 				DA2BC5DA94753DC6433F59D6 /* MirrorFaultGuard.h */,
 				A52BF524AC5AAD928721B6E4 /* MirrorFaultGuard.m */,
+				C3720001A1B2C3D4E5F60001 /* MirrorDeckPatcher.h */,
+				C3720002A1B2C3D4E5F60002 /* MirrorDeckPatcher.mm */,
 			);
 			path = HearthMirror;
 			sourceTree = "<group>";
@@ -4336,6 +4343,7 @@
 				43640BE21E8A328700FAFD07 /* SecretTests.swift */,
 				439BD8C81EBCD40200959F69 /* EnumTests.swift */,
 				542163AC91BB644CA18DF355 /* MirrorFaultGuardTests.swift */,
+				C3720004A1B2C3D4E5F60004 /* MirrorDeckPatcherTests.swift */,
 				B8AA00012C00000100000001 /* OfficialBuildTests.swift */,
 				1C561C981EC1EC6600007A46 /* ReplayUploadTests.swift */,
 			);
@@ -8862,6 +8870,7 @@
 				B89865782D91AEF000BA5649 /* TrustyFishingRod.swift in Sources */,
 				BCA70F2A1E2C16DD00038A6C /* FileUtils.m in Sources */,
 				01D8FC70C03144D8B1EDB4CB /* MirrorFaultGuard.m in Sources */,
+				C3720003A1B2C3D4E5F60003 /* MirrorDeckPatcher.mm in Sources */,
 				B89865B92D91EF7A00BA5649 /* ChalkArtist.swift in Sources */,
 				B8B78FFE2C970C2F00DD33EC /* CultNeophyteEnchantment.swift in Sources */,
 				B8E1E5C52D0C8A9F00383975 /* Psychopomp.swift in Sources */,
@@ -9004,6 +9013,7 @@
 				43C1C9F71E96CCE9008C20B1 /* AlgorithmTests.swift in Sources */,
 				439BD8C91EBCD40200959F69 /* EnumTests.swift in Sources */,
 				451B96F1A437F92708FD9F8C /* MirrorFaultGuardTests.swift in Sources */,
+				C3720005A1B2C3D4E5F60005 /* MirrorDeckPatcherTests.swift in Sources */,
 				B8AA00022C00000100000002 /* OfficialBuildTests.swift in Sources */,
 				43C1C9F81E96CCE9008C20B1 /* HSTrackerTests.swift in Sources */,
 				B8A1F0012FCD0001000A0001 /* LocalizationFormatTests.swift in Sources */,

@@ -210,10 +210,24 @@ struct MirrorHelper {
     
     // MARK: - get player decks
     
+    private static func guardedPatch(_ call: String, _ body: () -> Void) {
+        let signal = HSTRunGuardingMemoryFaults {
+            body()
+        }
+        if signal != 0 {
+            logger.error("HearthMirror \(call) deck slot patch faulted with signal \(signal); keeping original data")
+        }
+    }
+
     static func getDecks() -> [MirrorDeck]? {
         var result: [MirrorDeck]?
         MirrorHelper.withMirrorAccess {
-            result = mirror?.getDecks()
+            if let decks = mirror?.getDecks() {
+                guardedPatch("getDecks") {
+                    HSTPatchMirrorDecks(decks)
+                }
+                result = decks
+            }
         }
         return result
     }
@@ -239,7 +253,12 @@ struct MirrorHelper {
     static func getArenaInfo() -> MirrorArenaInfo? {
         var result: MirrorArenaInfo?
         MirrorHelper.withMirrorAccess {
-            result = mirror?.getArenaDeck()
+            if let info = mirror?.getArenaDeck() {
+                guardedPatch("getArenaDeck") {
+                    HSTPatchMirrorArenaInfo(info)
+                }
+                result = info
+            }
         }
         return result
     }
@@ -247,7 +266,12 @@ struct MirrorHelper {
     static func getEditedDeck() -> MirrorDeck? {
         var result: MirrorDeck?
         MirrorHelper.withMirrorAccess {
-            result = mirror?.getEditedDeck()
+            if let deck = mirror?.getEditedDeck() {
+                guardedPatch("getEditedDeck") {
+                    HSTPatchMirrorEditedDeck(deck)
+                }
+                result = deck
+            }
         }
         return result
     }
@@ -360,9 +384,14 @@ struct MirrorHelper {
     static func getArenaState(deckListVersion: Int?, redraftDeckListVersion: Int?, resetCache: Bool) -> MirrorArenaState? {
         var result: MirrorArenaState?
         MirrorHelper.withMirrorAccess {
-            result = mirror?.getArenaState(deckListVersion.map { NSNumber(value: $0) },
-                                           redraftDeckListVersion: redraftDeckListVersion.map { NSNumber(value: $0) },
-                                           resetCache: resetCache)
+            if let state = mirror?.getArenaState(deckListVersion.map { NSNumber(value: $0) },
+                                                 redraftDeckListVersion: redraftDeckListVersion.map { NSNumber(value: $0) },
+                                                 resetCache: resetCache) {
+                guardedPatch("getArenaState") {
+                    HSTPatchMirrorArenaState(state)
+                }
+                result = state
+            }
         }
         return result
     }
@@ -398,7 +427,12 @@ struct MirrorHelper {
     static func getPVPDungeonSeedDeck() -> MirrorDeck? {
         var result: MirrorDeck?
         MirrorHelper.withMirrorAccess {
-            result = mirror?.getPVPDungeonSeedDeck()
+            if let deck = mirror?.getPVPDungeonSeedDeck() {
+                guardedPatch("getPVPDungeonSeedDeck") {
+                    HSTPatchMirrorPVPDungeonSeedDeck(deck)
+                }
+                result = deck
+            }
         }
         return result
     }
