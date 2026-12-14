@@ -877,11 +877,7 @@ struct TagChangeActions {
         }
         
         let player = entity.isControlled(by: eventHandler.player.id) ? eventHandler.player : eventHandler.opponent
-        player?.cardsPlayedThisMatch.remove(entity)
-        player?.cardsPlayedThisTurn.remove(entity)
-        player?.spellsPlayedCards.remove(entity)
-        player?.spellsPlayedInFriendlyCharacters.remove(entity)
-        player?.spellsPlayedInOpponentCharacters.remove(entity)
+        player?.removeUnplayableCard(entity)
     }
     
     private func onParentCardChange(eventHandler: PowerEventHandler, id: Int, value: Int, previous: Int) {

@@ -110,18 +110,48 @@ final class Player {
     var maxGold = InitialMaxGold
     var corpsesLeft: Int?
     var heroPowerCount = 0
+    private let historyLock = UnfairLock()
+    private var _spellsPlayedCards = [Entity]()
+    private var _spellsPlayedInFriendlyCharacters = [Entity]()
+    private var _spellsPlayedInOpponentCharacters = [Entity]()
+    private var _cardsPlayedThisMatch = [Entity]()
+    private var _cardsPlayedThisTurn = [Entity]()
+    private var _cardsPlayedLastTurn = [Entity]()
+    private var _entitiesDiscardedFromHand = [Entity]()
+    private var _deadMinionsCards = [Entity]()
+    private var _secretsTriggeredCards = [Entity]()
+
     var spellsPlayedCount: Int {
-        return spellsPlayedCards.count
+        historyLock.around { _spellsPlayedCards.count }
     }
-    var spellsPlayedCards = [Entity]()
-    var spellsPlayedInFriendlyCharacters = [Entity]()
-    var spellsPlayedInOpponentCharacters = [Entity]()
-    var cardsPlayedThisMatch = [Entity]()
-    var cardsPlayedThisTurn = [Entity]()
-    fileprivate(set) var cardsPlayedLastTurn = [Entity]()
+    var spellsPlayedCards: [Entity] {
+        get { historyLock.around { _spellsPlayedCards } }
+        set { historyLock.around { _spellsPlayedCards = newValue } }
+    }
+    var spellsPlayedInFriendlyCharacters: [Entity] {
+        get { historyLock.around { _spellsPlayedInFriendlyCharacters } }
+        set { historyLock.around { _spellsPlayedInFriendlyCharacters = newValue } }
+    }
+    var spellsPlayedInOpponentCharacters: [Entity] {
+        get { historyLock.around { _spellsPlayedInOpponentCharacters } }
+        set { historyLock.around { _spellsPlayedInOpponentCharacters = newValue } }
+    }
+    var cardsPlayedThisMatch: [Entity] {
+        get { historyLock.around { _cardsPlayedThisMatch } }
+        set { historyLock.around { _cardsPlayedThisMatch = newValue } }
+    }
+    var cardsPlayedThisTurn: [Entity] {
+        get { historyLock.around { _cardsPlayedThisTurn } }
+        set { historyLock.around { _cardsPlayedThisTurn = newValue } }
+    }
+    var cardsPlayedLastTurn: [Entity] {
+        historyLock.around { _cardsPlayedLastTurn }
+    }
     fileprivate(set) var launchedStarships = SynchronizedArray<String?>()
     fileprivate(set) var startingHand = [Entity]()
-    fileprivate(set) var entitiesDiscardedFromHand = [Entity]()
+    var entitiesDiscardedFromHand: [Entity] {
+        historyLock.around { _entitiesDiscardedFromHand }
+    }
     var isPlayingWhizbang = false
     var hasDeathKnightTourist = false
     // True when this player's deck was built half out of their enemy's cards (Azalina Soulsever).
@@ -137,10 +167,16 @@ final class Player {
     var pogoHopperPlayedCount = 0
     var playedSpellSchools = Set<SpellSchool>()
     var lastDiedMinionCard: Entity? {
-        return deadMinionsCards.last
+        historyLock.around { _deadMinionsCards.last }
     }
-    var deadMinionsCards = [Entity]()
-    var secretsTriggeredCards = [Entity]()
+    var deadMinionsCards: [Entity] {
+        get { historyLock.around { _deadMinionsCards } }
+        set { historyLock.around { _deadMinionsCards = newValue } }
+    }
+    var secretsTriggeredCards: [Entity] {
+        get { historyLock.around { _secretsTriggeredCards } }
+        set { historyLock.around { _secretsTriggeredCards = newValue } }
+    }
     var beatrixCardIds: Set<Int> = []
     var beatrixCopiedCard: String?
 
@@ -246,24 +282,24 @@ final class Player {
         maxGold = Player.InitialMaxGold
         corpsesLeft = nil
         hasDeathKnightTourist = false
-        spellsPlayedCards.removeAll()
-        spellsPlayedInFriendlyCharacters.removeAll()
-        spellsPlayedInOpponentCharacters.removeAll()
-        cardsPlayedThisTurn.removeAll()
-        cardsPlayedLastTurn.removeAll()
-        cardsPlayedThisMatch.removeAll()
+        historyLock.around {
+            _spellsPlayedCards.removeAll()
+            _spellsPlayedInFriendlyCharacters.removeAll()
+            _spellsPlayedInOpponentCharacters.removeAll()
+            _cardsPlayedThisTurn.removeAll()
+            _cardsPlayedLastTurn.removeAll()
+            _cardsPlayedThisMatch.removeAll()
+            _entitiesDiscardedFromHand.removeAll()
+            _secretsTriggeredCards.removeAll()
+            _deadMinionsCards.removeAll()
+        }
         launchedStarships.removeAll()
         startingHand.removeAll()
-        entitiesDiscardedFromHand.removeAll()
-        secretsTriggeredCards.removeAll()
-        deadMinionsCards.removeAll()
         deathrattlesPlayedCount = 0
         heroPowerCount = 0
         offeredEntityIds.removeAll()
 
         inDeckPredictions.removeAll()
-        cardsPlayedThisTurn.removeAll()
-        cardsPlayedThisMatch.removeAll()
         
         lastDrawnCardId = nil
         libramReductionCount = 0
@@ -898,12 +934,15 @@ final class Player {
             case .token: entity.info.created = true
             case .spell: 
                 if !entity.cardId.isBlank {
-                    spellsPlayedCards.append(entity)
-                    if entity.has(tag: .card_target), let target = game.entities[entity[.card_target]] {
-                        if target.isControlled(by: id) {
-                            spellsPlayedInFriendlyCharacters.append(entity)
-                        } else if target.isControlled(by: game.opponent.id) {
-                            spellsPlayedInOpponentCharacters.append(entity)
+                    let target = entity.has(tag: .card_target) ? game.entities[entity[.card_target]] : nil
+                    let targetFriendly = target?.isControlled(by: id) == true
+                    let targetOpponent = !targetFriendly && target?.isControlled(by: game.opponent.id) == true
+                    historyLock.around {
+                        _spellsPlayedCards.append(entity)
+                        if targetFriendly {
+                            _spellsPlayedInFriendlyCharacters.append(entity)
+                        } else if targetOpponent {
+                            _spellsPlayedInOpponentCharacters.append(entity)
                         }
                     }
                     let activeMistahVistahs = playerEntities.filter { e in e.cardId == CardIds.NonCollectible.Druid.MistahVistah_ScenicVistaToken && (e.isInZone(zone: Zone.play) || e.isInZone(zone: Zone.secret)) }
@@ -932,12 +971,24 @@ final class Player {
             entity.info.storedCardIds.removeAll()
         }
         if !entity.cardId.isBlank {
-            cardsPlayedThisTurn.append(entity)
-            cardsPlayedThisMatch.append(entity)
+            historyLock.around {
+                _cardsPlayedThisTurn.append(entity)
+                _cardsPlayedThisMatch.append(entity)
+            }
         }
         
         if Settings.fullGameLog {
             logger.info("\(debugName) \(#function) \(entity)")
+        }
+    }
+
+    func removeUnplayableCard(_ entity: Entity) {
+        historyLock.around {
+            _cardsPlayedThisMatch.remove(entity)
+            _cardsPlayedThisTurn.remove(entity)
+            _spellsPlayedCards.remove(entity)
+            _spellsPlayedInFriendlyCharacters.remove(entity)
+            _spellsPlayedInOpponentCharacters.remove(entity)
         }
     }
 
@@ -947,7 +998,9 @@ final class Player {
         }
         entity.info.turn = turn
         entity.info.discarded = true
-        entitiesDiscardedFromHand.append(entity)
+        historyLock.around {
+            _entitiesDiscardedFromHand.append(entity)
+        }
         if Settings.fullGameLog {
             logger.info("\(debugName) \(#function) \(entity)")
         }
@@ -964,7 +1017,9 @@ final class Player {
     func secretPlayedFromHand(entity: Entity, turn: Int) {
         entity.info.turn = turn
         if !entity.cardId.isBlank {
-            spellsPlayedCards.append(entity)
+            historyLock.around {
+                _spellsPlayedCards.append(entity)
+            }
         }
         if entity.has(tag: .spell_school), let spellSchool = SpellSchool(rawValue: entity[.spell_school]) {
             playedSpellSchools.insert(spellSchool)
@@ -977,7 +1032,9 @@ final class Player {
     func questPlayedFromHand(entity: Entity, turn: Int) {
         entity.info.turn = turn
         if !entity.cardId.isBlank {
-            spellsPlayedCards.append(entity)
+            historyLock.around {
+                _spellsPlayedCards.append(entity)
+            }
         }
         if Settings.fullGameLog {
             logger.info("\(debugName) \(#function) \(entity)")
@@ -1039,13 +1096,17 @@ final class Player {
     }
     
     func onTurnStart() {
-        cardsPlayedLastTurn = cardsPlayedThisTurn
-        cardsPlayedThisTurn.removeAll()
+        historyLock.around {
+            _cardsPlayedLastTurn = _cardsPlayedThisTurn
+            _cardsPlayedThisTurn.removeAll()
+        }
     }
     
     func onTurnEnd() {
-        cardsPlayedLastTurn = cardsPlayedThisTurn
-        cardsPlayedThisTurn.removeAll()
+        historyLock.around {
+            _cardsPlayedLastTurn = _cardsPlayedThisTurn
+            _cardsPlayedThisTurn.removeAll()
+        }
     }
     
     // Used when a card goes from Hand to Play Zone without being played by the player.
@@ -1072,7 +1133,9 @@ final class Player {
     func sigilPlayedFromHand(entity: Entity, turn: Int) {
         entity.info.turn = turn
         if !entity.cardId.isBlank {
-            spellsPlayedCards.append(entity)
+            historyLock.around {
+                _spellsPlayedCards.append(entity)
+            }
         }
         if entity.has(tag: .spell_school), let spellSchool = SpellSchool(rawValue: entity[.spell_school]) {
             playedSpellSchools.insert(spellSchool)
@@ -1082,7 +1145,9 @@ final class Player {
     func objectivePlayedFromHand(entity: Entity, turn: Int) {
         entity.info.turn = turn
         if !entity.cardId.isBlank {
-            spellsPlayedCards.append(entity)
+            historyLock.around {
+                _spellsPlayedCards.append(entity)
+            }
         }
         if entity.has(tag: .spell_school), let spellSchool = SpellSchool(rawValue: entity[.spell_school]) {
             playedSpellSchools.insert(spellSchool)
@@ -1096,7 +1161,9 @@ final class Player {
         }
         
         if entity.isMinion {
-            deadMinionsCards.append(entity)
+            historyLock.around {
+                _deadMinionsCards.append(entity)
+            }
         }
         
         if Settings.fullGameLog {
@@ -1189,7 +1256,9 @@ final class Player {
 
     func secretTriggered(entity: Entity, turn: Int) {
         if !entity.cardId.isBlank {
-            secretsTriggeredCards.append(entity)
+            historyLock.around {
+                _secretsTriggeredCards.append(entity)
+            }
         }
     }
     

@@ -522,4 +522,37 @@ class PowerParserTests: HSTrackerTests {
 
         XCTAssertEqual(tracked(paladin)?.isExcluded(cardId: CardIds.Secrets.Paladin.EyeForAnEye), false)
     }
+
+    func testDeadMinionsCardsSupportsConcurrentWritesAndReads() {
+        let group = DispatchGroup()
+        let writeQueue = DispatchQueue(label: "test.player.deadMinions.write")
+        let readQueue = DispatchQueue(label: "test.player.deadMinions.read")
+        let entities = (1...200).map { i -> Entity in
+            let e = Entity(id: 500 + i)
+            e.cardId = "EX1_020"
+            e[.cardtype] = CardType.minion.rawValue
+            return e
+        }
+
+        group.enter()
+        writeQueue.async {
+            for entity in entities {
+                self.game.opponent.playToGraveyard(entity: entity, turn: 1)
+            }
+            group.leave()
+        }
+
+        group.enter()
+        readQueue.async {
+            for _ in 0..<200 {
+                let snapshot = self.game.opponent.deadMinionsCards
+                _ = snapshot.map(\.id)
+                _ = self.game.opponent.lastDiedMinionCard
+            }
+            group.leave()
+        }
+
+        XCTAssertEqual(group.wait(timeout: .now() + 5), .success)
+        XCTAssertEqual(game.opponent.deadMinionsCards.count, entities.count)
+    }
 }

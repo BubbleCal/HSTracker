@@ -4731,25 +4731,26 @@ class Game: NSObject, PowerEventHandler {
     private var tavernMarkersPanelExpandedBeforeTimewarp: Bool?
 
     func showBattlegroundsTimewarpPanel(_ boardCards: [MirrorBoardCard]) {
-        guard let viewModel = windowManager.rootOverlay?.viewModel else {
-            return
+        onMainOverlay { [weak self] viewModel in
+            // HDT collapses the Tavern Pinning panel while the Timewarp shop is
+            // up and puts it back the way it found it afterwards - the panel
+            // shares that corner with the compare-cards shop.
+            if !viewModel.battlegroundsNotifications.timewarpIsShown {
+                self?.tavernMarkersPanelExpandedBeforeTimewarp = viewModel.battlegroundsMinionPinning.isExpanded
+                viewModel.battlegroundsMinionPinning.isExpanded = false
+            }
+            viewModel.battlegroundsNotifications.showTimewarp(boardCards: boardCards)
         }
-        // HDT collapses the Tavern Pinning panel while the Timewarp shop is
-        // up and puts it back the way it found it afterwards - the panel
-        // shares that corner with the compare-cards shop.
-        if !viewModel.battlegroundsNotifications.timewarpIsShown {
-            tavernMarkersPanelExpandedBeforeTimewarp = viewModel.battlegroundsMinionPinning.isExpanded
-            viewModel.battlegroundsMinionPinning.isExpanded = false
-        }
-        viewModel.battlegroundsNotifications.showTimewarp(boardCards: boardCards)
     }
 
     func hideBattlegroundsTimewarpPanel() {
-        windowManager.rootOverlay?.viewModel.battlegroundsNotifications.hideTimewarp()
+        onMainOverlay { [weak self] viewModel in
+            viewModel.battlegroundsNotifications.hideTimewarp()
 
-        if let expanded = tavernMarkersPanelExpandedBeforeTimewarp {
-            windowManager.rootOverlay?.viewModel.battlegroundsMinionPinning.isExpanded = expanded
-            tavernMarkersPanelExpandedBeforeTimewarp = nil
+            if let expanded = self?.tavernMarkersPanelExpandedBeforeTimewarp {
+                viewModel.battlegroundsMinionPinning.isExpanded = expanded
+                self?.tavernMarkersPanelExpandedBeforeTimewarp = nil
+            }
         }
     }
 
