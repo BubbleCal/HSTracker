@@ -94,6 +94,8 @@ class BattlegroundsUtils {
         BattlegroundsKeyword(locKey: "GameTag_Modular", englishName: "Magnetic", mechanic: "MODULAR"),
         BattlegroundsKeyword(locKey: "GameTag_Venomous", englishName: "Venomous", mechanic: "VENOMOUS"),
         BattlegroundsKeyword(locKey: "GameTag_BGActivate", englishName: "Activate", mechanic: "BACON_ACTIVATE_TOOLTIP"),
+        BattlegroundsKeyword(locKey: "GameTag_BGResilient", englishName: "Resilient", mechanic: "KEYWORD_RESILIENT"),
+        BattlegroundsKeyword(locKey: "GameTag_BGMission", englishName: "Mission", mechanic: "BACON_MISSION"),
         BattlegroundsKeyword(locKey: "Battlegrounds_Browser_Filter_Lockbox", englishName: "Lockbox", mechanic: nil, requiredRace: .pirate)
     ]
 

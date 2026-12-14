@@ -121,4 +121,91 @@ class BattlegroundsDbTests: HSTrackerTests {
             XCTAssertEqual(Set(db.getSpells(false).map { $0.dbfId }), Set(assembled.getSpells(false).map { $0.dbfId }))
         }
     }
+
+    func testPatch3722CardUpdatesAndSeason15Keywords() throws {
+        let yogg = try XCTUnwrap(Cards.any(byId: "BE_009"))
+        XCTAssertEqual(yogg.cost, 10)
+        let templeKeeper = try XCTUnwrap(Cards.any(byId: "BG37_312"))
+        XCTAssertEqual(templeKeeper.techLevel, 5)
+        XCTAssertNotNil(Cards.any(byId: "BG37_230e"))
+
+        let loti = try XCTUnwrap(Cards.any(byId: CardIds.NonCollectible.Neutral.LotiDevilsaurForm))
+        XCTAssertTrue(loti.mechanics.contains("BACON_MISSION"))
+        let felhound = try XCTUnwrap(Cards.any(byId: "BG37_005"))
+
+        let keywords = BattlegroundsUtils.getAvailableKeywords(availableRaces: nil)
+        let resilient = try XCTUnwrap(keywords.first { $0.mechanic == "KEYWORD_RESILIENT" })
+        let mission = try XCTUnwrap(keywords.first { $0.mechanic == "BACON_MISSION" })
+        XCTAssertTrue(resilient.matches(felhound))
+        XCTAssertTrue(mission.matches(loti))
+    }
+
+    func testBattlegroundsMinionsShowsTier7WhenLotiIsInThePool() throws {
+        let loti = try XCTUnwrap(Cards.any(byId: CardIds.NonCollectible.Neutral.LotiDevilsaurForm))
+        let previousAlwaysShow = Settings.alwaysShowTier7
+        Settings.alwaysShowTier7 = false
+        defer {
+            Settings.alwaysShowTier7 = previousAlwaysShow
+        }
+
+        let dbWithLoti = BattlegroundsDb(Self.periodWithTavernPool(loti.dbfId))
+        XCTAssertTrue(dbWithLoti.getCardsByRaces(Array(dbWithLoti.races), false).contains {
+            $0.id == CardIds.NonCollectible.Neutral.LotiDevilsaurForm
+        })
+
+        let viewModel = BattlegroundsMinionsViewModel()
+        viewModel.enterPreLobby(isDuos: false)
+        viewModel.updateTavernTier7Visibility()
+        XCTAssertTrue(viewModel.shouldShowTier7)
+    }
+
+    func testBattlegroundsInspirationDecodesVenomousBothSpellings() throws {
+        let spelledRight = #"{"minion_dbf_id": 123, "zone_position": 1, "attack": 4, "health": 5, "venomous": true}"#
+        let legacySpelling = #"{"minion_dbf_id": 123, "zone_position": 1, "attack": 4, "health": 5, "venemous": true}"#
+
+        let decodedRight = try JSONDecoder().decode(BattlegroundsInspiration.Minion.self, from: Data(spelledRight.utf8))
+        let decodedLegacy = try JSONDecoder().decode(BattlegroundsInspiration.Minion.self, from: Data(legacySpelling.utf8))
+
+        XCTAssertTrue(decodedRight.venemous)
+        XCTAssertTrue(decodedLegacy.venemous)
+    }
+
+    func testBobsBuddyOpponentSecretDbfIdsPreservesUnrevealedAndDeduplicatesRevealed() throws {
+        let unrevealed1 = Entity(id: 100)
+        unrevealed1[.secret] = 1
+        let unrevealed2 = Entity(id: 101)
+        unrevealed2[.secret] = 1
+        let revealedCard = try XCTUnwrap(Cards.any(byId: "TB_Bacon_Secrets_15"))
+        let revealed1 = Entity(id: 102)
+        revealed1.cardId = revealedCard.id
+        revealed1[.secret] = 1
+        let revealedDuplicate = Entity(id: 103)
+        revealedDuplicate.cardId = revealedCard.id
+        revealedDuplicate[.secret] = 1
+
+        let result = BobsBuddyInvoker.opponentSecretDbfIds(from: [unrevealed1, revealed1, unrevealed2, revealedDuplicate])
+        XCTAssertEqual(result, [0, revealedCard.dbfId, 0])
+    }
+
+    func testBobsBuddyMonoMagnetizeCounterAndOpponentSecrets() throws {
+        ReflectionHelper.initialize()
+        if !MonoHelper.isReady {
+            MonoHelper.start()
+        }
+        try XCTSkipUnless(MonoHelper.isReady && MonoHelper._monoInstance != nil,
+                          "Mono runtime is not available in this test host")
+
+        let revealedCard = try XCTUnwrap(Cards.any(byId: "TB_Bacon_Secrets_15"))
+        MonoHelper.withMonoThread {
+            let input = InputProxy()
+            input.player.magnetizeCounter = 7
+            XCTAssertEqual(input.player.magnetizeCounter, 7)
+
+            let oppSecrets = input.opponent.secrets
+            MonoHelper.listClear(obj: oppSecrets)
+            input.addSecretFromDbfid(id: nil, target: oppSecrets)
+            input.addSecretFromDbfid(id: revealedCard.dbfId, target: oppSecrets)
+            XCTAssertEqual(MonoList<MonoHandle>(oppSecrets).count, 2)
+        }
+    }
 }

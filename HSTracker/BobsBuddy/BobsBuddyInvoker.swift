@@ -338,6 +338,21 @@ class BobsBuddyInvoker {
         }
     }
     
+    static func opponentSecretDbfIds(from secrets: [Entity]) -> [Int] {
+        var result = [Int]()
+        var seen = Set<Int>()
+        for secret in secrets {
+            let dbfId = secret.cardId.isEmpty ? 0 : secret.card.dbfId
+            if dbfId == 0 {
+                result.append(0)
+            } else if !seen.contains(dbfId) {
+                result.append(dbfId)
+                seen.insert(dbfId)
+            }
+        }
+        return result
+    }
+
     func runSimulation() async -> OutputProxy? {
         logger.info("Starting simulation")
         return await withCheckedContinuation { continuation in
@@ -347,19 +362,10 @@ class BobsBuddyInvoker {
                 MonoHelper.withMonoThread {
                     if let inp = self.input {
                         let target = inp.opponent.secrets
-                        var secrets = [Int?]()
-                        var seen = Set<Int>()
-                        for dbfid in self.game.opponent.secrets.compactMap({ x in
-                            !x.cardId.isEmpty ? x.card.dbfId : nil }) {
-                            if dbfid == 0 {
-                                secrets.append(nil)
-                            } else if !seen.contains(dbfid) {
-                                secrets.append(dbfid)
-                                seen.insert(dbfid)
-                            }
-                        }
+                        MonoHelper.listClear(obj: target)
+                        let secrets = BobsBuddyInvoker.opponentSecretDbfIds(from: self.game.opponent.secrets)
                         for secret in secrets {
-                            inp.addSecretFromDbfid(id: secret, target: target)
+                            inp.addSecretFromDbfid(id: secret == 0 ? nil : secret, target: target)
                         }
                         logger.debug("Set opponent S. with \(secrets.count) S.")
                         logger.debug("----- Simulation Input -----")
@@ -1372,17 +1378,7 @@ class BobsBuddyInvoker {
             }
             let secrets = gamePlayer.secrets
             opponentSecrets = secrets
-            var secretsToAdd = [Int]()
-            var seen = Set<Int>()
-            for dbfid in secrets.compactMap({ x in
-                !x.cardId.isEmpty ? x.card.dbfId : nil }) {
-                if dbfid == 0 {
-                    secretsToAdd.append(0)
-                } else if !seen.contains(dbfid) {
-                    secretsToAdd.append(dbfid)
-                    seen.insert(dbfid)
-                }
-            }
+            let secretsToAdd = BobsBuddyInvoker.opponentSecretDbfIds(from: secrets)
             inputPlayer.setSecrets(secrets: secretsToAdd)
             
             let opponentHandEntities = BobsBuddyInvoker.getOrderedHandEntities(gamePlayer.hand)
@@ -1494,8 +1490,7 @@ class BobsBuddyInvoker {
         inputPlayer.piratesSummonCounter = Int32(readPlayerCounter(.gametag_2358)) // direct or transfer
         
         // Number of times this player has Magnetized this game.
-        var magnetizeCounter = Int32(readPlayerCounter(.gametag_3670)) // direct or transfer
-        inputPlayer.magnetizeCounter = MonoHandle(obj: mono_value_box(MonoHelper._monoInstance, mono_get_int32_class(), &magnetizeCounter))
+        inputPlayer.magnetizeCounter = Int32(readPlayerCounter(.gametag_3670)) // direct or transfer
         
         inputPlayer.resourcesSpentThisGame = Int32(playerEntity[.num_resources_spent_this_game]) // direct
         
@@ -1714,21 +1709,11 @@ class BobsBuddyInvoker {
             return
         }
         MonoHelper.withMonoThread {
-            var secretsToAdd = [Int?]()
-            var seen = Set<Int>()
-            for dbfid in opponentSecrets.compactMap({ x in
-                !x.cardId.isEmpty ? x.card.dbfId : nil }) {
-                if dbfid == 0 {
-                    secretsToAdd.append(nil)
-                } else if !seen.contains(dbfid) {
-                    secretsToAdd.append(dbfid)
-                    seen.insert(dbfid)
-                }
-            }
+            let secretsToAdd = BobsBuddyInvoker.opponentSecretDbfIds(from: opponentSecrets)
             let oppSecrets = input.opponent.secrets
             MonoHelper.listClear(obj: oppSecrets)
             for secret in secretsToAdd {
-                input.addSecretFromDbfid(id: secret, target: oppSecrets)
+                input.addSecretFromDbfid(id: secret == 0 ? nil : secret, target: oppSecrets)
             }
             tryRerun()
         }

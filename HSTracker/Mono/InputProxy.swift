@@ -88,18 +88,10 @@ class InputProxy: MonoHandle, MonoClassInitializer {
     }
     
     func addSecretFromDbfid(id: Int?, target: MonoHandle) {
-        let i32c = mono_get_int32_class()
-        var obj: UnsafeMutablePointer<MonoObject>?
-        if let id {
-            let params = UnsafeMutablePointer<Int32>.allocate(capacity: 1)
-            params.pointee = Int32(id)
-            
-            obj = mono_value_box(MonoHelper._monoInstance, i32c, params)
-            
-            params.deallocate()
+        var rawId = Int32(id ?? 0)
+        withUnsafeMutablePointer(to: &rawId) { pointer in
+            MonoHelper.setIntOptMonoHandle(obj: self, method: InputProxy._addSecretFromDbfid, v1: pointer, v2: target)
         }
-        
-        MonoHelper.setIntOptMonoHandle(obj: self, method: InputProxy._addSecretFromDbfid, v1: obj, v2: target)
     }
     
     func unitestCopyableVersion() -> String {

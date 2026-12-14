@@ -198,10 +198,13 @@ final class BattlegroundsMinionsViewModel: ObservableObject {
     private var hasTier7Trinket = false
     private var hasTier7QuestReward = false
 
-    // HDT's HasTier7Minion: Greedy Conniver can push the tavern to tier 7.
+    // HDT's HasTier7Minion: Greedy Conniver and Loti, Devilsaur Form can grant tier 7 minions.
     private var hasTier7Minion: Bool {
         db.getCardsByRaces(availableRaces ?? Array(db.races), isDuos)
-            .contains { $0.id == CardIds.NonCollectible.Neutral.GreedyConniver }
+            .contains {
+                $0.id == CardIds.NonCollectible.Neutral.GreedyConniver
+                    || $0.id == CardIds.NonCollectible.Neutral.LotiDevilsaurForm
+            }
     }
 
     // HDT's ShowTavernTier7.

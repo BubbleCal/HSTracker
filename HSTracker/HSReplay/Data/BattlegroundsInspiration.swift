@@ -77,7 +77,7 @@ struct BattlegroundsInspiration: Decodable {
 
         enum CodingKeys: String, CodingKey {
             case minion_dbf_id, zone_position, attack, health, premium
-            case divine_shield, taunt, venemous, poison, reborn, windfury, deathrattle
+            case divine_shield, taunt, venomous, venemous, poison, reborn, windfury, deathrattle
         }
 
         init(from decoder: Decoder) throws {
@@ -91,7 +91,9 @@ struct BattlegroundsInspiration: Decodable {
             premium = try container.decodeIfPresent(Bool.self, forKey: .premium) ?? false
             divine_shield = try container.decodeIfPresent(Bool.self, forKey: .divine_shield) ?? false
             taunt = try container.decodeIfPresent(Bool.self, forKey: .taunt) ?? false
-            venemous = try container.decodeIfPresent(Bool.self, forKey: .venemous) ?? false
+            let decodedVenomous = try container.decodeIfPresent(Bool.self, forKey: .venomous)
+            let decodedVenemous = try container.decodeIfPresent(Bool.self, forKey: .venemous)
+            venemous = decodedVenomous ?? decodedVenemous ?? false
             poison = try container.decodeIfPresent(Bool.self, forKey: .poison) ?? false
             reborn = try container.decodeIfPresent(Bool.self, forKey: .reborn) ?? false
             windfury = try container.decodeIfPresent(Bool.self, forKey: .windfury) ?? false

@@ -1063,6 +1063,7 @@ extension CardIds.NonCollectible {
         static let Resistance = "BG36_MidGameEffect_000t7e2"
         static let Hostility = "BG36_MidGameEffect_000t71e"
         static let GreedyConniver = "BG36_369"
+        static let LotiDevilsaurForm = "BG37_324"
         static let BronzeTimepiece_PreservedInBronzeEnchantment = "BG30_MagicItem_995e"
         static let TrainingCertificate_GraduatedEnchantment = "BG30_MagicItem_962e"
         static let GolemancyToken3 = "BG36_MidGameEffect_000t61e2"

@@ -117,8 +117,8 @@ class PlayerProxy: MonoHandle, MonoClassInitializer {
     @MonoPrimitiveProperty(property: "SanlaynScribeCounter", owner: PlayerProxy.self)
     var sanlaynScribeCounter: Int32
     
-    @MonoHandleProperty(property: "MagnetizeCounter", owner: PlayerProxy.self)
-    var magnetizeCounter: MonoHandle
+    @MonoPrimitiveProperty(property: "MagnetizeCounter", owner: PlayerProxy.self)
+    var magnetizeCounter: Int32
     
     @MonoPrimitiveProperty(property: "AncestralAutomatonCounter", owner: PlayerProxy.self)
     var ancestralAutomatonCounter: Int32

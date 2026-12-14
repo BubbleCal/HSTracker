@@ -563,6 +563,7 @@ enum GameTag: Int, CaseIterable, Codable {
     // effect were taken from. 1 or less is no card (no half, or one still on offer).
     craftable_first_half_dbid = 4572,
     craftable_second_half_dbid = 4573,
+    bacon_mission = 4607,
     keyword_resilient = 4983
 
     static var lookup = [String: GameTag]()
